@@ -1,0 +1,40 @@
+{
+  "detection_timestamp": "2025-07-31T18:39:29.776742",
+  "dataset_info": {
+    "total_patients": 2226,
+    "total_slices": 2870,
+    "split_distribution": {
+      "train": 3618,
+      "val": 1111,
+      "test": 832
+    }
+  },
+  "leakage_issues": [
+    "\ud83d\udd34 CRITICAL: Missing patients in splits!",
+    "  Expected: 2226, Got: 5561"
+  ],
+  "warnings": [],
+  "split_statistics": {
+    "train": {
+      "num_patients": 3618,
+      "num_slices": 0,
+      "classes": {}
+    },
+    "val": {
+      "num_patients": 1111,
+      "num_slices": 0,
+      "classes": {}
+    },
+    "test": {
+      "num_patients": 832,
+      "num_slices": 0,
+      "classes": {}
+    }
+  },
+  "class_distribution": {},
+  "overall_status": {
+    "leakage_detected": true,
+    "warnings_present": false,
+    "safe_to_train": false
+  }
+}

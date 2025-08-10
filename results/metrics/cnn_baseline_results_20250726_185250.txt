@@ -1,0 +1,19 @@
+CNN Baseline Model - Test Results (Fixed Version)
+==================================================
+Training Configuration:
+  train_path: data/raw/Training
+  test_path: data/raw/Testing
+  img_size: (224, 224)
+  batch_size: 32
+  validation_split: 0.2
+  epochs: 50
+  learning_rate: 0.001
+  model_type: custom
+  optimizer: adam
+
+Test Results:
+  loss: 0.0625
+  compile_metrics: 0.9789
+  precision: 0.9776
+  recall: 0.9785
+  f1_score: 0.9781

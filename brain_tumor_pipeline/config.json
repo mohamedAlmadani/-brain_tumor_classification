@@ -1,0 +1,18 @@
+{
+  "data_source": "kaggle",
+  "dataset_name": "masoudnickparvar/brain-tumor-mri-dataset",
+  "model_config": {
+    "batch_size": 6,
+    "epochs": 80,
+    "learning_rate": 0.0001,
+    "backbone": "efficientnet",
+    "use_attention": true,
+    "dropout_rate": 0.25,
+    "k_folds": 3,
+    "patience": 15,
+    "label_smoothing": 0.1,
+    "max_sequence_length": 32
+  },
+  "target_accuracy": 0.9789,
+  "early_stop_target": 0.985
+}

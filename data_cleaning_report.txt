@@ -1,0 +1,33 @@
+DATA CLEANING AND LEAKAGE FIXING REPORT
+==================================================
+
+Cleaning Date: 2025-07-31 12:09:46
+Dataset: Brain Tumor MRI Classification
+
+ORIGINAL DATASET:
+--------------------
+Patients: 5,712
+Images: 7,023
+
+CLEAN DATASET:
+--------------------
+Patients: 5,561
+Images: 6,597
+
+CLEANING RESULTS:
+--------------------
+Duplicate groups found: 300
+Images removed: 426 (6.1%)
+Patients removed: 151 (2.6%)
+
+VERIFICATION:
+--------------------
+✅ NO DATA LEAKAGE DETECTED IN CLEAN DATASET
+✅ SAFE TO PROCEED WITH TRAINING
+
+FILES CREATED:
+--------------------
+• clean_patient_data.pkl (clean dataset)
+• clean_patient_splits.json (clean splits)
+• patient_data.pkl (overwritten with clean data)
+• patient_splits.json (overwritten with clean splits)

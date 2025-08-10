@@ -1,0 +1,1 @@
+Training stopped at epoch 29 because 'val_accuracy' did not improve for 8 epochs.

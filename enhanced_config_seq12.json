@@ -1,0 +1,7 @@
+{
+  "sequence_length": 12,
+  "train_samples": 3618,
+  "val_samples": 1111,
+  "test_samples": 832,
+  "smart_augmentation": true
+}

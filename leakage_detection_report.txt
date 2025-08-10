@@ -1,0 +1,26 @@
+COMPREHENSIVE DATA LEAKAGE DETECTION REPORT
+============================================================
+
+Detection Date: 2025-07-31 18:39:29
+Dataset: Brain Tumor MRI Classification
+
+DATASET OVERVIEW:
+------------------------------
+Total Patients: 2226
+Total Slices: 2870
+
+SPLIT DISTRIBUTION:
+------------------------------
+Train: 3618 patients
+Val: 1111 patients
+Test: 832 patients
+
+CRITICAL ISSUES DETECTED:
+------------------------------
+🔴 CRITICAL: Missing patients in splits!
+  Expected: 2226, Got: 5561
+
+OVERALL STATUS:
+------------------------------
+❌ DATA LEAKAGE DETECTED - DO NOT TRAIN
+Please fix the issues above before proceeding with training.

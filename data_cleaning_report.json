@@ -1,0 +1,35 @@
+{
+  "cleaning_timestamp": "2025-07-31T12:09:46.199596",
+  "original_stats": {
+    "patients": 5712,
+    "images": 7023
+  },
+  "clean_stats": {
+    "patients": 5561,
+    "images": 6597
+  },
+  "removed_stats": {
+    "patients": 151,
+    "images": 426,
+    "duplicate_groups": 300
+  },
+  "class_distribution": {
+    "original": {
+      "glioma": 1321,
+      "meningioma": 1339,
+      "notumor": 1595,
+      "pituitary": 1457
+    },
+    "clean": {
+      "glioma": 1321,
+      "meningioma": 1333,
+      "notumor": 1461,
+      "pituitary": 1446
+    }
+  },
+  "duplicate_analysis": {
+    "total_groups": 300,
+    "largest_group_size": 11
+  },
+  "verification_status": "passed"
+}

@@ -1,0 +1,35 @@
+# Data files
+data/raw/*
+data/processed/*
+*.h5
+*.hdf5
+
+# Model files
+models/checkpoints/*
+models/final/*.h5
+models/final/*.pb
+
+# Logs
+logs/training/*
+logs/validation/*
+
+# Results
+results/plots/*
+emergency_saves/*
+
+# System files
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+.idea/
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb

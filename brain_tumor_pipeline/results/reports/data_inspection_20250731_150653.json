@@ -1,0 +1,13 @@
+{
+  "total_images": 7023,
+  "classes": 8,
+  "class_distribution": {
+    "pituitary": 300,
+    "notumor": 405,
+    "glioma": 300,
+    "meningioma": 306
+  },
+  "consistent_dimensions": false,
+  "avg_images_per_class": 877.875,
+  "data_path": "brain_tumor_pipeline/data/raw"
+}

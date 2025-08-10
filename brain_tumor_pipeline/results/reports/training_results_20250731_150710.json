@@ -1,0 +1,55 @@
+{
+  "cross_validation_accuracy": 0.9723971902396238,
+  "accuracy_std": 0.008278289035835922,
+  "best_fold_accuracy": 0.9856339549093948,
+  "target_achieved": true,
+  "early_stop_achieved": true,
+  "training_time_minutes": 0.285853898525238,
+  "fold_results": [
+    {
+      "fold": 1,
+      "best_accuracy": 0.9609075990566441,
+      "best_epoch": 47,
+      "epochs_completed": 50
+    },
+    {
+      "fold": 2,
+      "best_accuracy": 0.970157743310323,
+      "best_epoch": 49,
+      "epochs_completed": 50
+    },
+    {
+      "fold": 3,
+      "best_accuracy": 0.968751578432964,
+      "best_epoch": 46,
+      "epochs_completed": 50
+    },
+    {
+      "fold": 4,
+      "best_accuracy": 0.9765350754887931,
+      "best_epoch": 50,
+      "epochs_completed": 50
+    },
+    {
+      "fold": 5,
+      "best_accuracy": 0.9856339549093948,
+      "best_epoch": 48,
+      "epochs_completed": 50
+    }
+  ],
+  "model_config": {
+    "batch_size": 8,
+    "epochs": 50,
+    "learning_rate": 0.0001,
+    "backbone": "efficientnet_b0",
+    "use_attention": true,
+    "dropout_rate": 0.3,
+    "k_folds": 5,
+    "patience": 12,
+    "label_smoothing": 0.1,
+    "max_sequence_length": 32,
+    "image_size": 224,
+    "augmentation_strength": 0.8
+  },
+  "timestamp": "2025-07-31T15:07:10.981255"
+}
