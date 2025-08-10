@@ -1,0 +1,23 @@
+cat > .gitignore << 'EOF'
+# Python envs
+brain_tumor_env/
+.venv/
+venv/
+
+# Caches
+__pycache__/
+*.pyc
+
+# Data & large artifacts
+data/
+*.zip
+*.pth
+*.pt
+*.h5
+*.dylib
+*.so
+*.onnx
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+EOF
