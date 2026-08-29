@@ -1,0 +1,36 @@
+DATASET INVENTORY
+==============================================================================
+root   : /Users/mohammedalmadani/Desktop/brain_tumor_classification/data/processed/patient_sequences_clean
+layout : nested
+         split/class/group/*.img  -> groups are real subdirectories
+
+TABLE 2  (groups / slices)
+------------------------------------------------------------------------------
+class                      train               val              test             total
+glioma                  39 / 390            7 / 70          12 / 120          58 / 580
+meningioma              36 / 360            7 / 70          11 / 110          54 / 540
+notumor                 17 / 170            4 / 40            6 / 60          27 / 270
+pituitary               39 / 390            7 / 70          12 / 120          58 / 580
+TOTAL                 131 / 1310          25 / 250          41 / 410        197 / 1970
+
+  train    131 groups  ( 66.5% of groups)
+  val       25 groups  ( 12.7% of groups)
+  test      41 groups  ( 20.8% of groups)
+
+SLICES PER GROUP
+------------------------------------------------------------------------------
+    10 slices :   197 groups
+  -> every group has the same number of slices.
+
+PARTITION DISJOINTNESS (group identifiers)
+------------------------------------------------------------------------------
+  PASS: every group identifier occurs in exactly one split.
+
+CROSS-SPLIT DUPLICATE IMAGES (MD5)
+------------------------------------------------------------------------------
+  FAIL: 14 image(s) are byte-identical across splits.
+  This is direct evidence of leakage. See dataset_duplicates.csv.
+  (duplicate images anywhere in the dataset, incl. within a split: 30)
+
+PASTE THE 'TABLE 2' BLOCK ABOVE INTO THE MANUSCRIPT.
+ATTACH dataset_inventory.csv AS SUPPLEMENTARY MATERIAL.

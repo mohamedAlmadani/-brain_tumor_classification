@@ -1,0 +1,34 @@
+md5,split,class,group,filename
+5474914546a6267f70286341ef9c9052,test,notumor,notumor_patient_001,6.jpg
+5474914546a6267f70286341ef9c9052,val,notumor,notumor_patient_003,image (31).jpg
+e0e9fee7b1fe0b3a4fc4af3189e2dc1f,test,notumor,notumor_patient_001,image (15).jpg
+e0e9fee7b1fe0b3a4fc4af3189e2dc1f,val,notumor,notumor_patient_002,image (16).jpg
+24e83deaaae9ab0f15565690e474f5fc,test,notumor,notumor_patient_009,image(143).jpg
+24e83deaaae9ab0f15565690e474f5fc,test,notumor,notumor_patient_010,image(156).jpg
+24e83deaaae9ab0f15565690e474f5fc,train,notumor,notumor_patient_026,image(76).jpg
+1829d716613d6d3022da2f82368071ae,test,notumor,notumor_patient_009,image(146).jpg
+1829d716613d6d3022da2f82368071ae,test,notumor,notumor_patient_010,image(150).jpg
+1829d716613d6d3022da2f82368071ae,train,notumor,notumor_patient_026,image(72).jpg
+60e765179ae22c1d69cb6c1233f17354,test,notumor,notumor_patient_010,image(158).jpg
+60e765179ae22c1d69cb6c1233f17354,train,notumor,notumor_patient_026,image(77).jpg
+fc6ff0af19a89f3e2c2c4b1d7f5b9dc6,test,notumor,notumor_patient_010,image(16).jpg
+fc6ff0af19a89f3e2c2c4b1d7f5b9dc6,train,notumor,notumor_patient_019,image(27).jpg
+25faac854458973ea07975165f80c035,test,notumor,notumor_patient_012,image(181).jpg
+25faac854458973ea07975165f80c035,train,notumor,notumor_patient_008,image(138).jpg
+46bdd15e88da99beefcb999aea360457,test,notumor,notumor_patient_014,image(211).jpg
+46bdd15e88da99beefcb999aea360457,train,notumor,notumor_patient_016,image(235).jpg
+99e0890275f773a6baa17d02fc0bdefb,test,pituitary,pituitary_patient_004,p (140).jpg
+99e0890275f773a6baa17d02fc0bdefb,train,pituitary,pituitary_patient_012,p (240).jpg
+a28c0aaf1e5ee802731aef2571094300,test,pituitary,pituitary_patient_038,p (566).jpg
+a28c0aaf1e5ee802731aef2571094300,test,pituitary,pituitary_patient_038,p (567).jpg
+a28c0aaf1e5ee802731aef2571094300,test,pituitary,pituitary_patient_038,p (568).jpg
+a28c0aaf1e5ee802731aef2571094300,train,pituitary,pituitary_patient_037,p (565).jpg
+05c3caea567ffd77caf79c12654b87e5,test,pituitary,pituitary_patient_038,p (578).jpg
+05c3caea567ffd77caf79c12654b87e5,train,pituitary,pituitary_patient_039,p (579).jpg
+05c3caea567ffd77caf79c12654b87e5,train,pituitary,pituitary_patient_039,p (580).jpg
+61388b0e333fe750b3bd0c7912846625,train,glioma,glioma_patient_043,gg (629).jpg
+61388b0e333fe750b3bd0c7912846625,val,glioma,glioma_patient_044,gg (649).jpg
+fe2231f523d6d1cabd4670f11b829773,train,notumor,notumor_patient_011,image(168).jpg
+fe2231f523d6d1cabd4670f11b829773,val,notumor,notumor_patient_021,image(302).jpg
+5cba73d939059697c0183cf830f339bd,train,notumor,notumor_patient_016,image(23).jpg
+5cba73d939059697c0183cf830f339bd,val,notumor,notumor_patient_024,image(50).jpg

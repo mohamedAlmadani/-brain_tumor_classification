@@ -1,0 +1,70 @@
+PAIRED COMPARISON REPORT
+======================================================================
+test groups: N = 41
+
+ACCURACY
+----------------------------------------------------------------------
+  cnn_majority          38/41 =  92.68%   95% CI [ 80.6,  97.5]
+  cnn_meanprob          39/41 =  95.12%   95% CI [ 83.9,  98.7]
+  cnn_meanprob_tta      39/41 =  95.12%   95% CI [ 83.9,  98.7]
+  crnn                  37/41 =  90.24%   95% CI [ 77.5,  96.1]
+  crnn_tta              36/41 =  87.80%   95% CI [ 74.5,  94.7]
+
+EXACT McNEMAR, ALL PAIRS
+----------------------------------------------------------------------
+  cnn_majority  vs  cnn_meanprob
+      both correct  38   cnn_majority only   0
+      cnn_meanprob only   1   both wrong   2
+      exact two-sided p = 1.0000
+
+  cnn_majority  vs  cnn_meanprob_tta
+      both correct  37   cnn_majority only   1
+      cnn_meanprob_tta only   2   both wrong   1
+      exact two-sided p = 1.0000
+
+  cnn_majority  vs  crnn
+      both correct  36   cnn_majority only   2
+      crnn only   1   both wrong   2
+      exact two-sided p = 1.0000
+
+  cnn_majority  vs  crnn_tta
+      both correct  35   cnn_majority only   3
+      crnn_tta only   1   both wrong   2
+      exact two-sided p = 0.6250
+
+  cnn_meanprob  vs  cnn_meanprob_tta
+      both correct  38   cnn_meanprob only   1
+      cnn_meanprob_tta only   1   both wrong   1
+      exact two-sided p = 1.0000
+
+  cnn_meanprob  vs  crnn
+      both correct  37   cnn_meanprob only   2
+      crnn only   0   both wrong   2
+      exact two-sided p = 0.5000
+
+  cnn_meanprob  vs  crnn_tta
+      both correct  36   cnn_meanprob only   3
+      crnn_tta only   0   both wrong   2
+      exact two-sided p = 0.2500
+
+  cnn_meanprob_tta  vs  crnn
+      both correct  36   cnn_meanprob_tta only   3
+      crnn only   1   both wrong   1
+      exact two-sided p = 0.6250
+
+  cnn_meanprob_tta  vs  crnn_tta
+      both correct  35   cnn_meanprob_tta only   4
+      crnn_tta only   1   both wrong   1
+      exact two-sided p = 0.3750
+
+  crnn  vs  crnn_tta
+      both correct  36   crnn only   1
+      crnn_tta only   0   both wrong   4
+      exact two-sided p = 1.0000
+
+PER-CLASS CORRECT COUNTS
+----------------------------------------------------------------------
+  glioma       n=12   cnn:12/12  cnn:12/12  cnn:12/12  crnn:11/12  crnn:10/12
+  meningioma   n=11   cnn:8/11  cnn:9/11  cnn:9/11  crnn:8/11  crnn:8/11
+  notumor      n=6    cnn:6/6  cnn:6/6  cnn:6/6  crnn:6/6  crnn:6/6
+  pituitary    n=12   cnn:12/12  cnn:12/12  cnn:12/12  crnn:12/12  crnn:12/12

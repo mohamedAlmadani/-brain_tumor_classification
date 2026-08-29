@@ -1,0 +1,5 @@
+class,train_count,test_count
+glioma,390,120
+meningioma,360,110
+notumor,170,60
+pituitary,390,120

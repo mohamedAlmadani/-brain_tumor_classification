@@ -1,0 +1,304 @@
+FORENSIC AUDIT: DATASET ACTUALLY USED FOR TRAINING/EVALUATION
+================================================================
+Generated: 2026-08-28
+Scope: Read-only trace of the data pipeline from raw source to the exact
+dataset consumed by the active training/evaluation scripts. No files were
+modified, moved, deleted, or regenerated, and no training was run in the
+course of this audit.
+
+----------------------------------------------------------------
+1-3. EXACT DATASET DIRECTORY, PER-SPLIT PATHS, AND SCRIPTS
+----------------------------------------------------------------
+
+Both active training scripts hardcode data/processed/patient_sequences_clean
+as root. No CLI override changes this in either script's actual invocation
+per CLAUDE.md's documented commands.
+
+Script                          | Dataset path constant                                   | Train                                            | Val   | Test                                             | Lines
+-------------------------------|----------------------------------------------------------|---------------------------------------------------|-------|----------------------------------------------------|------
+train_cnn_baseline.py           | ROOT_DIR = "data/processed/patient_sequences_clean"      | {ROOT_DIR}/train                                   | {ROOT_DIR}/val | {ROOT_DIR}/test                              | L26-29
+train_crnn_gru_per_patient.py   | argparse defaults                                         | data/processed/patient_sequences_clean/train       | none -- no --val_dir argument exists | data/processed/patient_sequences_clean/test | L280-281
+eval_crnn_performance.py        | TEST_DIR = "data/processed/patient_sequences_clean/test" | --                                                  | --    | same                                             | L9
+verify_data_crnn.py             | DATA_ROOT = Path("data/processed/patient_sequences_clean")| --                                                 | --    | --                                                | L9
+test.py                         | ROOT = .../"data/processed/patient_sequences_clean"       | --                                                 | --    | --                                                | L10
+
+FINDING: the CRNN pipeline (train_crnn_gru_per_patient.py,
+eval_crnn_performance.py) never reads patient_sequences_clean/val/ at all --
+confirmed both by the argparse definition (only --train_dir/--test_dir exist,
+L280-281) and by main()'s body (L303-304, only ds_train/ds_test are
+constructed). This matches CLAUDE.md's note that the CRNN trainer is
+"train/test only." Only train_cnn_baseline.py uses val/.
+
+----------------------------------------------------------------
+4. CHECKPOINTS/RESULTS ACTUALLY PRESENT, AND WHICH THE CODE POINTS TO
+----------------------------------------------------------------
+
+eval_crnn_performance.py:10   CKPT = "checkpoints_crnn/crnn_cew_snapshot_epoch48.pth"
+
+This file exists on disk (checkpoints_crnn/crnn_cew_snapshot_epoch48.pth,
+18,150,248 bytes, dated Aug 28 2025), alongside sibling snapshots at
+epoch12/24/36 of identical size -- exactly matching the current script's
+snapshot logic (if epoch%12==0, L371-376) run with --epochs 48 as CLAUDE.md
+documents. This is the checkpoint the current code is wired to evaluate.
+
+train_cnn_baseline.py:38 -> CHECKPOINT_PATH = "cnn_baseline_model_checkpoint.pth"
+(repo root). On disk, dated Aug 12 2025, and git status shows it as modified
+relative to the committed (Aug 10) version -- i.e. it was overwritten by a
+later local run after the initial commit.
+
+IMPORTANT CAVEAT -- checkpoints_crnn/ contains checkpoints the current script
+could not have produced:
+ - ~24 files named crnn_epochN_valX.XXXX.pth (e.g. crnn_epoch24_val0.8400.pth)
+   -- but the CURRENT train_crnn_gru_per_patient.py has no validation loop and
+   never computes a val_acc (confirmed: no `val` variable anywhere in the
+   file). These must come from an earlier/different training script version.
+ - 5 files named crnn_attn_snapshot_epoch{12,24,36,48,72}.pth -- the current
+   script's snapshot naming template is
+   f"checkpoints_crnn/crnn_cew_snapshot_epoch{epoch}.pth" (L373), literally
+   crnn_cew_..., not crnn_attn_.... These are also from a different script
+   version.
+ - Three distinct mtime clusters exist: Aug 15, Aug 16, and Aug 28 2025 --
+   i.e. at least three separate CRNN training runs, likely using at least two
+   different code versions, all on disk simultaneously with no run manifest
+   distinguishing them.
+
+NO MANUSCRIPT DOCUMENT EXISTS IN THIS REPOSITORY (searched for
+.docx/.pdf/.tex -- none found). I therefore cannot directly match a specific
+reported number in "the manuscript" to a specific checkpoint; I can only
+report what the current, live code is wired to and what's consistent with it.
+
+----------------------------------------------------------------
+5. WHICH DIRECTORY PRODUCED THE REPORTED RESULTS
+----------------------------------------------------------------
+
+All five active scripts (see 1-3) read only patient_sequences_clean -- never
+patient_sequences or cleaned_split directly. Those two are intermediate build
+artifacts consumed only by preprocessing/create_synthetic_patients.py and
+make_clean_splits.py respectively (traced in the prior audit), not by any
+training/eval script.
+
+----------------------------------------------------------------
+6. PER-SCRIPT DATASET/PATH/LINE TABLE
+----------------------------------------------------------------
+
+(See table in section 1-3 above -- that is the complete answer to this item.)
+
+----------------------------------------------------------------
+7. DID THE MODEL CONSUME THE 197 SYNTHETIC PATIENT GROUPS?
+----------------------------------------------------------------
+
+Yes, structurally -- train_cnn_baseline.py's CNNPerSliceDataset.__init__
+(L118-136) and train_crnn_gru_per_patient.py's list_patients() (L37-50) both
+walk root/<class>/<patient>/*.jpg exactly matching the 197-directory
+structure the prior audit inventoried. Whether the specific 197 folders
+currently on disk are the same ones consumed by whichever run produced the
+manuscript's numbers is addressed in 9/H below -- it cannot be confirmed.
+
+----------------------------------------------------------------
+8. EXACT SAMPLES/GROUPS/SLICES CONSUMED
+----------------------------------------------------------------
+
+Computed directly from the current patient_sequences_clean tree (same counts
+as the prior CSV audit -- file structure hasn't changed):
+
+Model                              | Unit                                          | Train | Val         | Test
+-----------------------------------|------------------------------------------------|-------|-------------|------
+CNN (train_cnn_baseline.py)        | slices (per-slice dataset)                     | 1310  | 250         | 410
+CRNN (train_crnn_gru_per_patient.py)| patient sequences (1 sample = 1 patient, T=10) | 131   | not used    | 41
+
+CNN: CNNPerSliceDataset caps at max_slices_per_patient=10 (L100, L130-132) --
+a no-op here since every patient dir already holds exactly 10 slices, so no
+slices are dropped. CRNN: uniform_sample_indices(n=10, k=10) (L52-59) reduces
+to step=1.0, i.e. a full pass-through -- no frames dropped or duplicated.
+
+----------------------------------------------------------------
+9. IS THE TEST SET THE SAME ONE CURRENTLY IN patient_sequences_clean/test/?
+----------------------------------------------------------------
+
+CANNOT BE CONFIRMED -- and there is concrete reason to doubt it.
+make_clean_splits.py:52-54 explicitly does rm -rf on DEST
+(patient_sequences_clean) and rebuilds it from scratch every time it is run:
+
+    if DEST.exists():
+        shutil.rmtree(DEST)          # L54
+
+Given the checkpoint/plot mtime evidence in section 4 spans Aug 12 -> Aug 28
+(multiple separate runs across ~2 weeks), and patient_sequences_clean's own
+directory mtime is Aug 12, there is no artifact in the repo recording whether
+make_clean_splits.py (or upstream safe_split.py) was re-run at any point
+between the various training runs. If it was re-run, the test set membership
+would almost certainly differ from whatever run originally produced any given
+number, for the reason in section 11 below.
+
+----------------------------------------------------------------
+10. POST-LOAD PREPROCESSING/AUGMENTATION/SAMPLING
+----------------------------------------------------------------
+
+Script                          | Train-time augmentation                                                                                      | Class-balancing
+---------------------------------|---------------------------------------------------------------------------------------------------------------|------------------
+train_cnn_baseline.py            | TRAIN_TRANSFORM: horizontal flip, +-15 deg rotation, small affine translate/scale (L163-170)                 | WeightedRandomSampler (L443-444) AND CrossEntropyLoss(weight=...) (L278) -- double-counted class weighting
+train_crnn_gru_per_patient.py    | RandomAffine(degrees=10, translate=0.02, scale 0.95-1.05, shear=5) + RandomHorizontalFlip when augment=True (L68-74, applied L86-87) | ImbalancedPatientSampler (L100-108, patient-level inverse-frequency) AND CrossEntropyLoss(weight=..., label_smoothing=0.05) (L339-341)
+
+Test/eval-time: no augmentation (EVAL_TRANSFORM, CNN L157-161; augment=False,
+CRNN L304). CRNN eval additionally applies test-time augmentation (eval_once,
+L226-252: flip-based TTA, tta_n default 12) -- so reported test metrics are
+TTA-averaged softmax, not a single deterministic forward pass.
+
+----------------------------------------------------------------
+11. RANDOM SEEDS
+----------------------------------------------------------------
+
+Stage                              | File:Line                                                                | Seed | Determinism note
+------------------------------------|----------------------------------------------------------------------|------|------------------
+Raw shuffle before first split      | preprocessing/safe_split.py:35  random.shuffle(all_images)             | none set anywhere in this file | Confirmed by grep -- no random.seed() call exists in safe_split.py. This shuffle is NOT reproducible across runs.
+First train/val/test split (slice) | preprocessing/safe_split.py:37-38  train_test_split(..., random_state=RANDOM_SEED) | 42 (L14) | Deterministic given the shuffle's output order -- but that order itself isn't reproducible (see above), so the overall split is not reproducible end-to-end.
+Synthetic grouping                  | preprocessing/create_synthetic_patients.py                             | none needed (deterministic sorted()) | Deterministic given cleaned_split's file contents.
+make_clean_splits re-split          | make_clean_splits.py:5 random.seed(42); L66,73 GroupShuffleSplit(random_state=42) | 42 | Deterministic given patient_sequences' directory listing.
+CNN training                        | train_cnn_baseline.py:48-52  set_seed(42) (random/np/torch, cudnn deterministic) | 42 | Also defines unused patient_level_split() (L173-182, random_state=42) -- dead code, never called in main().
+CRNN training                       | train_crnn_gru_per_patient.py:27-29,295  set_seed(args.seed), default 42 | 42 | Seeds random/np/torch; no cudnn determinism flags set (irrelevant on MPS/CPU path).
+
+NET EFFECT: every stage after the raw shuffle is seeded and reproducible, but
+the foundational step -- which raw images land in which slice-level split
+before any patient grouping -- is not. Re-running the full pipeline from raw
+data would not reproduce the same cleaned_split, and therefore not the same
+patient_sequences_clean.
+
+----------------------------------------------------------------
+12. SAVED EXPERIMENT METADATA THAT COULD ESTABLISH PROVENANCE
+----------------------------------------------------------------
+
+- clean_patient_splits.json / patient_splits.json (repo root, mtime Jul 31
+  2025): contain patient IDs like glioma_patient_0067, glioma_patient_1069 --
+  4-digit numbering scheme, structurally incompatible with the active
+  pipeline's 3-digit IDs (glioma_patient_001...058). These belong to the
+  legacy generation (per CLAUDE.md, the Nickparvar 2021 dataset /
+  brain_tumor_pipeline/), not to patient_sequences_clean. They cannot be used
+  to verify the active dataset's provenance.
+- data_cleaning_report.json, leakage_detection_report.json (same Jul 31
+  mtime cluster): same legacy generation, not cross-referenced by any active
+  script.
+- results/, results_fast/, results_professional/,
+  brain_tumor_pipeline/results/, saved_models/best_crnngru.h5: all legacy
+  TF/Keras-generation artifacts per CLAUDE.md ("do not extend" list) -- not
+  read by any active PyTorch script (grep for these paths in the five active
+  scripts returns nothing).
+- NO LOG FILE, CONFIG SNAPSHOT, OR RUN MANIFEST EXISTS ANYWHERE IN THE REPO
+  that records which exact patient_sequences_clean build (i.e., which run of
+  make_clean_splits.py) fed any specific checkpoint. The only evidence
+  available is filesystem mtimes (section 4), which are circumstantial, not
+  authoritative -- they establish rough chronology, not causal linkage.
+- plots/ mixes filenames from multiple, incompatible script generations in
+  one directory (e.g. baseline_confusion_matrix.png, data_distribution.png,
+  roc_curves.png -- none of which match current train_cnn_baseline.py's save
+  paths -- alongside confusion_matrix.png, performance_metrics.png which do
+  match). plots/training_history.png is dated Aug 16 while the three files
+  current train_cnn_baseline.py writes in the same execution
+  (confusion_matrix.png, performance_metrics.png, roc_pr_curves.png) are
+  dated Aug 12 -- internally inconsistent for a single atomic run, meaning
+  plots/ cannot be trusted as a coherent single-experiment record either.
+
+================================================================
+CONCLUSION
+================================================================
+
+A. DATASET ACTUALLY USED FOR TRAINING:
+data/processed/patient_sequences_clean/train/  (per code, both models)
+-- CNN: train_cnn_baseline.py:27; CRNN: train_crnn_gru_per_patient.py:280
+(default --train_dir)
+
+B. DATASET ACTUALLY USED FOR VALIDATION:
+CNN only: data/processed/patient_sequences_clean/val/ (train_cnn_baseline.py:28)
+CRNN: NONE -- no val split is read by train_crnn_gru_per_patient.py (no
+--val_dir argument exists; confirmed at L280-281 and main() L303-304)
+
+C. DATASET ACTUALLY USED FOR TESTING:
+data/processed/patient_sequences_clean/test/  (per code, both models)
+-- CNN: train_cnn_baseline.py:29; CRNN: train_crnn_gru_per_patient.py:281,
+eval_crnn_performance.py:9
+
+D. NUMBER OF TRAINING GROUPS/SAMPLES:
+CNN: 1310 slices (131 patients x 10 slices, no loss -- CNNPerSliceDataset cap
+is a no-op)
+CRNN: 131 patient-sequences (1 sample = 1 patient, T=10 frames each)
+
+E. NUMBER OF VALIDATION GROUPS/SAMPLES:
+CNN: 250 slices (25 patients x 10)
+CRNN: N/A (not used)
+
+F. NUMBER OF TEST GROUPS/SAMPLES:
+CNN: 410 slices (41 patients x 10)
+CRNN: 41 patient-sequences
+
+G. WERE THE MANUSCRIPT RESULTS GENERATED FROM patient_sequences_clean?
+UNCERTAIN
+Every active script points exclusively at patient_sequences_clean (strong,
+consistent code evidence). But no manuscript document exists in this repo to
+cross-check reported numbers against, and checkpoint/plot mtimes show at
+least 3 separate CRNN training runs (Aug 15/16/28) and evidence of at least 2
+CNN runs, with no run manifest tying any specific run's output to a specific
+number that may appear in the manuscript.
+
+H. DOES THE CURRENT DATASET MATCH THE DATASET USED FOR THE MANUSCRIPT?
+UNCERTAIN
+make_clean_splits.py destructively rebuilds patient_sequences_clean on every
+run (rm -rf at L54), and the split's true root cause -- safe_split.py's
+random.shuffle at L35 -- has NO seed set anywhere in that file (verified by
+grep). This means the pipeline is only reproducible from the
+make_clean_splits.py stage onward; a re-run of safe_split.py at any point
+would silently change which raw slices land in cleaned_split, and everything
+downstream would differ. There is no artifact recording whether that
+happened between the Aug 12 -> Aug 28 span of observed checkpoint runs.
+
+I. SUBJECT-LEVEL LEAKAGE RISK:
+YES (unchanged from the prior audit's conclusion, and unaffected by anything
+found in this trace). The unseeded raw-slice shuffle (safe_split.py:35)
+splits individual slices into train/val/test before any patient grouping
+exists and before any subject key could be checked -- and no subject key
+exists in the source data at all (ETHICS_STATEMENT.md:51,84-85). Nothing in
+the training/eval scripts audited here adds any safeguard against this; they
+only check leakage at the synthetic-group level (train_cnn_baseline.py:64-92,
+train_crnn_gru_per_patient.py:255-259), which is a necessary but not
+sufficient check.
+
+J. DATASET PROVENANCE PROBLEM:
+Two compounding issues: (1) the foundational raw-to-split step is
+non-reproducible (unseeded shuffle, safe_split.py:35), so
+"patient_sequences_clean" is not a fixed, verifiable artifact across time --
+it depends on when it was last rebuilt; (2) no experiment-tracking artifact
+in this repo (config/log/manifest) links any specific checkpoint or reported
+metric to a specific build of that directory, and checkpoints_crnn/ contains
+outputs from at least 3 distinct runs using at least 2 incompatible script
+versions (val-accuracy-named checkpoints the current no-val script cannot
+produce, and crnn_attn_* vs crnn_cew_* naming from different code). Absent a
+manuscript file in-repo to cross-check against, the dataset that produced any
+given reported number cannot be forensically confirmed to be the one
+currently on disk.
+
+K. FILES/SCRIPTS THAT PROVIDE THE EVIDENCE:
+- preprocessing/safe_split.py (L9-52, esp. L35 unseeded shuffle) -- root
+  cause of non-reproducibility
+- preprocessing/create_synthetic_patients.py (L14-34) -- grouping (per prior
+  audit)
+- make_clean_splits.py (L5,8,13,48-93, esp. L52-54 destructive rebuild) --
+  clean split
+- train_cnn_baseline.py (L26-29 paths, L48-52 seed, L64-92 leakage check,
+  L173-182 unused dead-code split fn, L417-490 main pipeline)
+- train_crnn_gru_per_patient.py (L27-29,295 seed, L280-281 argparse paths,
+  L255-259 leakage check, L303-425 main pipeline, L371-376 snapshot naming)
+- eval_crnn_performance.py (L9-10 paths/checkpoint)
+- verify_data_crnn.py:9, test.py:10 (path confirmation only)
+- Filesystem mtimes: cnn_baseline_model_checkpoint.pth, checkpoints_crnn/*,
+  plots/, plots_train_only/, patient_sequences_clean/ (dated Aug 12-28 2025)
+  -- circumstantial chronology evidence only
+- git log -- cnn_baseline_model_checkpoint.pth (shows on-disk file diverged
+  from the single Aug 10 commit)
+- clean_patient_splits.json / patient_splits.json / data_cleaning_report.json
+  / leakage_detection_report.json -- confirmed to be legacy-generation
+  artifacts, NOT usable as provenance evidence for the active pipeline
+- Absence finding: no .docx/.pdf/.tex manuscript file exists anywhere in the
+  repository (searched, none found)
+
+================================================================
+END OF AUDIT -- READ-ONLY. No dataset, checkpoint, or manuscript file was
+modified, moved, deleted, or regenerated in producing this report.
+================================================================

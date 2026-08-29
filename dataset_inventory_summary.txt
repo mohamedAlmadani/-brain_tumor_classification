@@ -1,0 +1,104 @@
+DATASET INVENTORY SUMMARY
+Generated: 2026-08-28
+Source: data/processed/patient_sequences_clean/ (read-only filesystem inspection)
+Total patient directories inventoried: 197
+
+======================================================================
+A. Overall number of patients in train/val/test
+======================================================================
+  train : 131 patients
+  val   : 25 patients
+  test  : 41 patients
+  TOTAL : 197 patients
+
+======================================================================
+B. Number of patients per class in each split
+======================================================================
+  split  glioma     meningioma   notumor    pituitary 
+  train  39        36          17        39        
+  val    7         7           4         7         
+  test   12        11          6         12        
+  --------------------------------------------------
+  TOTAL  58        54          27        58        
+
+======================================================================
+C. Total number of slices per class in each split
+======================================================================
+  split  glioma     meningioma   notumor    pituitary 
+  train  390       360         170       390       
+  val    70        70          40        70        
+  test   120       110         60        120       
+  --------------------------------------------------
+  TOTAL  580       540         270       580       
+
+  Grand total slices: 1970
+
+======================================================================
+D. Slice statistics per patient (per split/class)
+======================================================================
+  split  class        n_pat  tot_slices min   max   mean    median 
+  train  glioma       39     390        10    10    10.00   10.0   
+  train  meningioma   36     360        10    10    10.00   10.0   
+  train  notumor      17     170        10    10    10.00   10.0   
+  train  pituitary    39     390        10    10    10.00   10.0   
+  val    glioma       7      70         10    10    10.00   10.0   
+  val    meningioma   7      70         10    10    10.00   10.0   
+  val    notumor      4      40         10    10    10.00   10.0   
+  val    pituitary    7      70         10    10    10.00   10.0   
+  test   glioma       12     120        10    10    10.00   10.0   
+  test   meningioma   11     110        10    10    10.00   10.0   
+  test   notumor      6      60         10    10    10.00   10.0   
+  test   pituitary    12     120        10    10    10.00   10.0   
+
+  Observation: every one of the 197 patient directories contains exactly
+  10 .jpg slices (min = max = mean = median = 10 in all split/class cells).
+  This is expected: patient directories were constructed by
+  preprocessing/create_synthetic_patients.py, which chunks sorted slice
+  lists into fixed groups of T=10 (see caveat in section F).
+
+======================================================================
+E. Missing, unexpected, empty, or suspicious directories/files
+======================================================================
+  Expected split/class folders present: 3 splits x 4 classes = 12/12 found.
+  Non-directory entries found directly under a <split>/<class>/ folder: 0
+  Empty patient directories (0 slice files): 0
+  Non-.jpg/.jpeg files found inside patient directories (incl. hidden
+  files such as .DS_Store): 0
+  Patient directories with slice count != 10: 0
+  => No anomalies detected. Structure matches the expected layout exactly.
+
+======================================================================
+F. Patient overlap between train, validation, and test
+======================================================================
+  Unique patient directory names across all splits: 197
+  Patient directories inventoried (rows): 197
+  Patient IDs appearing in more than one split: 0
+  => No leakage detected: every patient directory belongs to exactly one split.
+
+  Method: patient IDs are class-prefixed (e.g. glioma_patient_007), so this
+  check also catches any accidental collision across classes, not just
+  within a class.
+
+======================================================================
+CAVEAT: synthetic patient construction
+======================================================================
+  The 197 directories counted above as "patients" are NOT independently
+  verified real human subjects. They are synthetic groupings produced by
+  preprocessing/create_synthetic_patients.py, which takes the sorted list
+  of slice files within each class and chunks it into fixed-size groups
+  of T=10 images, then assigns each group a patient_NNN id.
+
+  This filesystem audit verifies:
+    - each such 'patient' directory is a distinct, non-overlapping group
+      of exactly 10 slice files, and
+    - no group (by directory name) is shared across train/val/test.
+
+  This audit does NOT and CANNOT verify:
+    - that each group corresponds to a distinct real subject,
+    - that slices within a group come from the same real scan, or
+    - that adjacent groups (e.g. consecutive chunks of the same sorted
+      class list) are not, in fact, the same underlying subject.
+  The filesystem contains no subject-identifying metadata to confirm or
+  refute real-subject independence, so no claim of 'real patients' is
+  supported by this data and none is made in this report.
+
